@@ -67,9 +67,12 @@ roomsRouter.post('/:slug/messages', requireAnonToken, async (req, res, next) => 
       [room.id, req.anonSession!.sid, body],
     );
 
+    const slug = Array.isArray(req.params.slug)
+      ? req.params.slug[0]
+      : req.params.slug;
     const message = insertResult.rows[0]!;
-    if (req.params.slug) {
-      broadcastRoomMessage(req.params.slug, message);
+    if (slug) {
+      broadcastRoomMessage(slug, message);
     }
 
     res.status(201).json({ message });
@@ -84,6 +87,14 @@ roomsRouter.get('/:slug/stream', (req, res) => {
   res.setHeader('Connection', 'keep-alive');
   res.flushHeaders();
 
-  const unsubscribe = subscribeToRoom(req.params.slug, res);
+  const slug = Array.isArray(req.params.slug)
+    ? req.params.slug[0]
+    : req.params.slug;
+  if (!slug) {
+    res.status(400).end();
+    return;
+  }
+
+  const unsubscribe = subscribeToRoom(slug, res);
   req.on('close', unsubscribe);
 });

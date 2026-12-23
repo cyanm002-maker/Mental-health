@@ -12,7 +12,7 @@
     "dev:web": "npm --workspace=@campuscare/web run dev",
     "dev:worker": "npm --workspace=@campuscare/moderation-worker run dev",
     "build": "npm --workspace=@campuscare/shared-contracts run build && npm --workspace=@campuscare/api run build && npm --workspace=@campuscare/moderation-worker run build && npm --workspace=@campuscare/web run build",
-    "typecheck": "npm --workspace=@campuscare/shared-contracts run typecheck && npm --workspace=@campuscare/api run typecheck && npm --workspace=@campuscare/moderation-worker run typecheck && npm --workspace=@campuscare/web run typecheck"
+    "typecheck": "npm --workspace=@campuscare/shared-contracts run build && npm --workspace=@campuscare/api run typecheck && npm --workspace=@campuscare/moderation-worker run typecheck && npm --workspace=@campuscare/web run typecheck"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
