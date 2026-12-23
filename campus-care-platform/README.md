@@ -16,7 +16,6 @@
 
 1. **Install dependencies:**
    ```bash
-   cd campus-care-platform
    npm install
    ```
 2. **Configure environment:**

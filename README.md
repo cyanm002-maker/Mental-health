@@ -41,4 +41,10 @@ campus-care-platform/
 ├── infra/
 │   ├── docker/
 │   └── migrations/
-└── .env.example
+├── docs/                       # Architecture, privacy threat model, crisis SOP
+├── .env.example
+├── package.json
+└── tsconfig.base.json
+```
+
+See [campus-care-platform/README.md](./campus-care-platform/README.md) for local setup and run instructions.
