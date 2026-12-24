@@ -8,6 +8,7 @@
     "packages/*"
   ],
   "scripts": {
+    "dev": "node -e \"const { spawn } = require('node:child_process'); for (const s of ['dev:api', 'dev:worker', 'dev:web']) spawn('npm', ['run', s], { stdio: 'inherit', shell: true });\"",
     "dev:api": "npm --workspace=@campuscare/api run dev",
     "dev:web": "npm --workspace=@campuscare/web run dev",
     "dev:worker": "npm --workspace=@campuscare/moderation-worker run dev",
