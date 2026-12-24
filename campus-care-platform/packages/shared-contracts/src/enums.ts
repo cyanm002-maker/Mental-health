@@ -53,9 +53,16 @@ export type ModerationAction = z.infer<typeof ModerationActionSchema>;
 export const CrisisScopeSchema = z.enum(['national', 'campus', 'emergency']);
 export type CrisisScope = z.infer<typeof CrisisScopeSchema>;
 
+export const VisibilityModeEnum = z.enum(['anonymous', 'visible']);
+export type VisibilityMode = z.infer<typeof VisibilityModeEnum>;
+
+export const UserRoleEnum = z.enum(['student_opt_in', 'moderator', 'counsellor']);
+export type UserRole = z.infer<typeof UserRoleEnum>;
+
 export const ApiErrorCodeSchema = z.enum([
   'VALIDATION_ERROR',
   'UNAUTHORIZED_ANON',
+  'UNAUTHORIZED_USER',
   'UNAUTHORIZED_MOD',
   'NOT_FOUND',
   'RATE_LIMITED',

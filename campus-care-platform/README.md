@@ -30,14 +30,16 @@
    ```bash
    psql "$DATABASE_URL" -f infra/migrations/001_init.sql
    psql "$DATABASE_URL" -f infra/migrations/002_seed.sql
+   psql "$DATABASE_URL" -f infra/migrations/003_auth.sql
    ```
-5. **Run services (in separate terminals):**
+5. **Run services (in separate terminals, or `npm run dev` for all three):**
    ```bash
    npm run dev:api
    npm run dev:worker
    npm run dev:web
    ```
-6. **Verify API health:**
+6. **Verify API health & auth/testing guide:**
    ```bash
    curl http://localhost:4000/healthz
    ```
+   See [docs/AUTH_AND_TESTING.md](./docs/AUTH_AND_TESTING.md) for the split-identity design and end-to-end test checklist.

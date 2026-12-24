@@ -1,6 +1,9 @@
+import type { VisibilityMode } from '@campuscare/shared-contracts';
+
 /**
- * Client-only vault for personal drafts, Hard-Stop schedules, and effort recaps.
- * Privacy rule: All personal routine data stays on-device (localStorage / IndexedDB)
+ * Client-only vault for personal drafts, Hard-Stop schedules, visibility mode,
+ * and effort recaps.
+ * Privacy rule: All personal routine data stays on-device (localStorage)
  * and is never sent to CampusCare servers.
  */
 
@@ -8,16 +11,20 @@ const VAULT_PREFIX = 'campuscare:vault:';
 
 export interface LocalVaultState {
   promptsPaused: boolean;
+  visibilityMode: VisibilityMode;
   hardStopTime: string;
   storyDraft: string;
   energyNote: string;
+  authDisplayName: string;
 }
 
 const DEFAULT_STATE: LocalVaultState = {
   promptsPaused: false,
+  visibilityMode: 'anonymous',
   hardStopTime: '21:30',
   storyDraft: '',
   energyNote: '',
+  authDisplayName: '',
 };
 
 export function readVaultState(): LocalVaultState {

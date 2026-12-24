@@ -5,6 +5,7 @@ import { env, SAFETY_CONSTANTS } from './config/env.js';
 import { checkDatabaseHealth } from './db/pool.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { requestIdMiddleware } from './middleware/request-id.js';
+import { authRouter } from './modules/auth/auth.routes.js';
 import { crisisRouter } from './modules/crisis/crisis.routes.js';
 import { directoryRouter } from './modules/directory/directory.routes.js';
 import { moderationRouter } from './modules/moderation/moderation.routes.js';
@@ -36,6 +37,7 @@ export function createApp() {
     });
   });
 
+  app.use('/api/auth', authRouter);
   app.use('/api/sessions', sessionsRouter);
   app.use('/api/crisis', crisisRouter);
   app.use('/api/directory', directoryRouter);

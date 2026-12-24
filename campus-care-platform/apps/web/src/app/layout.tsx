@@ -25,6 +25,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           }}
         >
           <Link href="/">Home</Link>
+          <Link href="/login">Sign In / Visibility</Link>
           <Link href="/rooms">Rooms</Link>
           <Link href="/stories">Failure Story Wall</Link>
           <Link href="/balance">Balance &amp; Hard-Stop</Link>

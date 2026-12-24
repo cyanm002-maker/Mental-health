@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import type { VisibilityMode } from '@campuscare/shared-contracts';
 import {
   clearLocalVault,
   readVaultState,
@@ -10,23 +11,40 @@ import {
 export function ControlDrawer() {
   const [open, setOpen] = useState(false);
   const [promptsPaused, setPromptsPaused] = useState(false);
+  const [visibilityMode, setVisibilityMode] =
+    useState<VisibilityMode>('anonymous');
   const [statusMessage, setStatusMessage] = useState('');
 
   useEffect(() => {
-    setPromptsPaused(readVaultState().promptsPaused);
+    const state = readVaultState();
+    setPromptsPaused(state.promptsPaused);
+    setVisibilityMode(state.visibilityMode);
   }, []);
 
   function togglePrompts() {
     const next = writeVaultState({ promptsPaused: !promptsPaused });
     setPromptsPaused(next.promptsPaused);
     setStatusMessage(
-      next.promptsPaused ? 'Check-in prompts paused.' : 'Check-in prompts active.',
+      next.promptsPaused
+        ? 'Check-in prompts paused.'
+        : 'Check-in prompts active.',
+    );
+  }
+
+  function handleVisibilityChange(nextMode: VisibilityMode) {
+    const next = writeVaultState({ visibilityMode: nextMode });
+    setVisibilityMode(next.visibilityMode);
+    setStatusMessage(
+      next.visibilityMode === 'anonymous'
+        ? 'Switched to Anonymous mode (unlinked ephemeral session).'
+        : 'Switched to Visible opt-in mode.',
     );
   }
 
   function handleClearLocalState() {
     clearLocalVault();
     setPromptsPaused(false);
+    setVisibilityMode('anonymous');
     setStatusMessage('All on-device drafts and routine state cleared.');
   }
 
@@ -53,13 +71,38 @@ export function ControlDrawer() {
               energy notes stay in your browser.
             </li>
             <li>
-              <strong>Zero-login server sessions:</strong> Ephemeral tokens are
-              never linked to campus emails, student IDs, or raw IP addresses.
+              <strong>Split identity:</strong> Anonymous posts use an unlinked
+              ephemeral token—never tied to your campus email, student ID, or
+              raw IP.
             </li>
           </ul>
+
+          <div style={{ marginBottom: '0.75rem' }}>
+            <strong>Current Visibility:</strong>{' '}
+            <span>{visibilityMode === 'anonymous' ? 'Anonymous' : 'Visible'}</span>
+            <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.4rem' }}>
+              <button
+                type="button"
+                onClick={() => handleVisibilityChange('anonymous')}
+                disabled={visibilityMode === 'anonymous'}
+              >
+                Use Anonymous Mode
+              </button>
+              <button
+                type="button"
+                onClick={() => handleVisibilityChange('visible')}
+                disabled={visibilityMode === 'visible'}
+              >
+                Use Visible Mode
+              </button>
+            </div>
+          </div>
+
           <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
             <button type="button" onClick={togglePrompts}>
-              {promptsPaused ? 'Resume Check-in Prompts' : 'Pause Check-in Prompts'}
+              {promptsPaused
+                ? 'Resume Check-in Prompts'
+                : 'Pause Check-in Prompts'}
             </button>
             <button type="button" onClick={handleClearLocalState}>
               Clear All Local State
