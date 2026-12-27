@@ -118,8 +118,18 @@ function tabSet(k: string, v: string | null) {
   window.dispatchEvent(new Event(EVENT));
 }
 export const useHasAnon = () => useSyncExternalStore(subscribe, () => !!tabGet("anon"), () => false);
+export const useRoleToken = () => useSyncExternalStore(subscribe, () => !!tabGet("role"), () => false);
 export const hasRoleToken = () => !!tabGet("role");
-export const setStaffToken = (t: string | null) => tabSet("role", t);
+export type StaffUser = { name: string; role: string };
+export const setStaffUser = (u: StaffUser | null) => tabSet("roleUser", u ? JSON.stringify(u) : null);
+export function useStaffUser(): StaffUser | null {
+  const raw = useSyncExternalStore(subscribe, () => tabGet("roleUser"), () => null);
+  return useMemo(() => parse<StaffUser | null>(raw, null), [raw]);
+}
+export const setStaffToken = (t: string | null) => {
+  tabSet("role", t);
+  if (t === null) tabSet("roleUser", null);
+};
 
 export class ApiError extends Error {
   constructor(message: string, public status: number, public retryAfter?: number) {

@@ -42,4 +42,5 @@
    ```bash
    curl http://localhost:4000/healthz
    ```
-   See [docs/AUTH_AND_TESTING.md](./docs/AUTH_AND_TESTING.md) for the split-identity design and end-to-end test checklist.
+   - [docs/SUPABASE_AUTH.md](./docs/SUPABASE_AUTH.md) — Supabase Login & Signup setup (`.env.local` & Vercel keys)
+   - [docs/AUTH_AND_TESTING.md](./docs/AUTH_AND_TESTING.md) — Split-identity design and end-to-end test checklist

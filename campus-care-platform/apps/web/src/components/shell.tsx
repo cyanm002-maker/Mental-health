@@ -3,7 +3,7 @@ import { Copy, LogOut, Menu, Phone, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { clearLocal, copyText, errText, forgetAnon, quickExit, THEME_OPTIONS, useHasAnon, useLocalKeys, usePrefs } from "@/lib/client";
+import { clearLocal, copyText, errText, forgetAnon, quickExit, roleApi, setStaffToken, THEME_OPTIONS, useHasAnon, useLocalKeys, usePrefs, useRoleToken, useStaffUser } from "@/lib/client";
 import { HELPLINE } from "@/lib/content";
 import { ArchitectureDialog } from "./architecture";
 import { Dialog, Notice, PrivacyBadge, Switch } from "./ui";
@@ -78,11 +78,20 @@ export function Shell({ children }: { children: ReactNode }) {
 
 function Header({ onControls }: { onControls: () => void }) {
   const path = usePathname();
+  const router = useRouter();
+  const hasRole = useRoleToken();
+  const staffUser = useStaffUser();
   const [menuAt, setMenuAt] = useState<string | null>(null);
   const menu = menuAt === path;
   // Peer spaces carry no trace of accounts, not even a login link.
   const peer = /^\/(rooms|stories|q)(\/|$)/.test(path);
   const cur = (href: string) => (path === href ? ("page" as const) : undefined);
+  async function handleLogout() {
+    await roleApi("/api/auth/session", "DELETE").catch(() => {});
+    setStaffToken(null);
+    setMenuAt(null);
+    router.push("/login");
+  }
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-canvas">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-1 px-4 sm:px-6">
@@ -94,8 +103,18 @@ function Header({ onControls }: { onControls: () => void }) {
             </Link>
           ))}
         </nav>
-        {!peer && (
+        {!peer && !hasRole && (
           <Link href="/login" aria-current={cur("/login")} className="hidden min-h-11 items-center rounded-ctl px-3 font-medium text-slate-700 hover:bg-sage-100 lg:flex">Login</Link>
+        )}
+        {!peer && hasRole && (
+          <>
+            <Link href="/dashboard" aria-current={cur("/dashboard")} className="hidden min-h-11 items-center rounded-ctl px-3 font-semibold text-sage-800 hover:bg-sage-100 aria-[current=page]:bg-sage-200 lg:flex">
+              {staffUser?.name ? staffUser.name.split("@")[0] : "Dashboard"}
+            </Link>
+            <button onClick={handleLogout} className="hidden min-h-11 items-center rounded-ctl px-3 font-medium text-slate-700 hover:bg-sage-100 lg:flex">
+              Log out
+            </button>
+          </>
         )}
         <button onClick={onControls} className="flex min-h-11 items-center gap-2 rounded-ctl px-3 font-medium text-slate-700 hover:bg-sage-100">
           <SlidersHorizontal size={18} aria-hidden /> <span className="max-sm:sr-only">Privacy controls</span>
@@ -109,11 +128,20 @@ function Header({ onControls }: { onControls: () => void }) {
       </div>
       {menu && (
         <nav aria-label="All pages" className="absolute inset-x-0 top-full grid gap-x-4 border-b border-line bg-canvas px-4 py-3 shadow-lg sm:grid-cols-2 lg:hidden">
-          {[...NAV, ...MORE.filter(([h]) => !peer || h.startsWith("/q"))].map(([href, label]) => (
+          {[
+            ...NAV,
+            ...MORE.filter(([h]) => (!peer || h.startsWith("/q")) && !(hasRole && h === "/login")),
+            ...(hasRole && !peer ? [["/dashboard", "Dashboard"] as const] : []),
+          ].map(([href, label]) => (
             <Link key={href} href={href} onClick={() => setMenuAt(null)} aria-current={cur(href)} className="flex min-h-12 items-center rounded-ctl px-3 text-lg font-medium aria-[current=page]:bg-sage-200">
               {label}
             </Link>
           ))}
+          {hasRole && !peer && (
+            <button onClick={handleLogout} className="flex min-h-12 items-center rounded-ctl px-3 text-left text-lg font-medium text-terra-800 hover:bg-terra-100">
+              Log out
+            </button>
+          )}
         </nav>
       )}
     </header>

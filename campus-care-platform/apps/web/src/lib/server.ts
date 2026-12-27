@@ -42,7 +42,74 @@ export async function getStaff(req: Request) {
     .from(roleSessions)
     .innerJoin(accounts, eq(accounts.id, roleSessions.accountId))
     .where(and(eq(roleSessions.tokenHash, sha(token)), gt(roleSessions.expiresAt, new Date())));
-  return row ? { ...row, role: row.role as Role } : null;
+  if (row) return { ...row, role: row.role as Role };
+
+  // Verify Supabase Auth access token when configured
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (
+    supabaseUrl &&
+    supabaseAnonKey &&
+    !supabaseUrl.includes("your-project-id")
+  ) {
+    try {
+      const res = await fetch(`${supabaseUrl}/auth/v1/user`, {
+        headers: {
+          apikey: supabaseAnonKey,
+          Authorization: `Bearer ${token}`,
+        },
+        cache: "no-store",
+      });
+      if (res.ok) {
+        const user = (await res.json()) as {
+          id?: string;
+          email?: string;
+          user_metadata?: { role?: string };
+        };
+        const rawRole = user.user_metadata?.role;
+        const role: Role =
+          rawRole === "moderator" || rawRole === "counsellor" ? rawRole : "student";
+        if (user.id) {
+          const loginId = (user.email ?? `supabase:${user.id}`).toLowerCase();
+          let [account] = await db
+            .select({ id: accounts.id })
+            .from(accounts)
+            .where(eq(accounts.loginId, loginId));
+
+          if (!account) {
+            [account] = await db
+              .insert(accounts)
+              .values({
+                loginId,
+                role,
+                codeHash: hashCode(newToken()),
+              })
+              .onConflictDoNothing()
+              .returning({ id: accounts.id });
+
+            if (!account) {
+              [account] = await db
+                .select({ id: accounts.id })
+                .from(accounts)
+                .where(eq(accounts.loginId, loginId));
+            }
+          }
+
+          if (account) {
+            return {
+              accountId: account.id,
+              role,
+              loginId: user.email ?? user.id,
+            };
+          }
+        }
+      }
+    } catch {
+      // Fall through to null on transient network errors
+    }
+  }
+
+  return null;
 }
 
 const ADJ = ["Quiet", "Slow", "Early", "Late", "Patient", "Plain", "Soft", "Steady", "Small", "Warm", "Distant", "Open", "Loose", "Still", "Mild", "Kind"];
@@ -100,7 +167,14 @@ export function ensureSeed() {
 }
 
 async function seed() {
-  await migrate(db, { migrationsFolder: "drizzle" });
+  try {
+    await migrate(db, { migrationsFolder: "drizzle" });
+  } catch (err: unknown) {
+    const code = (err as { code?: string; cause?: { code?: string } })?.cause?.code ??
+      (err as { code?: string })?.code;
+    // 42P07 = relation already exists (e.g. tables created via Supabase SQL Editor)
+    if (code !== "42P07") throw err;
+  }
   await db.transaction(async (tx) => {
     await tx.execute(sql`select pg_advisory_xact_lock(14416)`);
     const [existing] = await tx.select({ id: accounts.id }).from(accounts).limit(1);
