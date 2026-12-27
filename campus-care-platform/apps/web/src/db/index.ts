@@ -18,7 +18,12 @@ function getPool(): Pool {
     throw new Error("DATABASE_URL is required");
   }
 
-  const created = new Pool({ connectionString: databaseUrl });
+  const isLocal =
+    databaseUrl.includes("localhost") || databaseUrl.includes("127.0.0.1");
+  const created = new Pool({
+    connectionString: databaseUrl,
+    ...(isLocal ? {} : { ssl: { rejectUnauthorized: false } }),
+  });
   if (process.env.NODE_ENV !== "production") {
     globalForDb.__arenaNextJsPostgresqlPool = created;
   }

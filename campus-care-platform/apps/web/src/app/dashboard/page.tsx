@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Notice } from "@/components/ui";
 import {
+  ApiError,
+  errText,
   roleApi,
   setStaffToken,
   setStaffUser,
@@ -17,6 +19,7 @@ export default function DashboardPage() {
   const hasRole = useRoleToken();
   const staffUser = useStaffUser();
   const [verified, setVerified] = useState<{ role: string; loginId: string } | null>(null);
+  const [apiErr, setApiErr] = useState("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -28,9 +31,14 @@ export default function DashboardPage() {
       .then((res) => {
         setVerified(res);
         setStaffUser({ name: res.loginId, role: res.role });
+        setApiErr("");
       })
-      .catch(() => {
-        setStaffToken(null);
+      .catch((e) => {
+        if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
+          setStaffToken(null);
+        } else {
+          setApiErr(errText(e));
+        }
       })
       .finally(() => setLoading(false));
   }, [hasRole]);
@@ -121,7 +129,8 @@ export default function DashboardPage() {
         </Link>
       </div>
 
-      <div className="mt-8">
+      <div className="mt-8 space-y-4">
+        {apiErr && <Notice tone="terra">{apiErr}</Notice>}
         <Notice>
           Your name ({displayName}) is never attached to messages or stories you post in anonymous rooms.
         </Notice>
