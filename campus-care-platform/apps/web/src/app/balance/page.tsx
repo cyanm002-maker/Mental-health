@@ -20,41 +20,48 @@ export default function BalancePage() {
   }
 
   return (
-    <section>
-      <h1>Hard-Stop &amp; Energy Blueprint</h1>
-      <p>
-        Saved strictly on this device via <code>localVault.ts</code>—never
-        uploaded to any server.
+    <section className="subpage-card">
+      <div className="card-label">On-Device Routine</div>
+      <h1 className="auth-heading" style={{ fontSize: 'clamp(2rem, 4vw, 2.8rem)' }}>
+        Hard-Stop &amp; Energy Blueprint
+      </h1>
+      <p className="auth-sub" style={{ maxWidth: 600 }}>
+        Saved strictly on this device via <code>localVault.ts</code> &mdash; never uploaded to any server.
       </p>
-      <div style={{ display: 'grid', gap: '0.75rem', maxWidth: '420px' }}>
-        <label>
-          Daily Hard-Stop Time
+
+      <div style={{ display: 'grid', gap: '1rem', maxWidth: '480px' }}>
+        <div className="field-group">
+          <label htmlFor="hard-stop-input" className="field-label">Daily Hard-Stop Time</label>
           <input
+            id="hard-stop-input"
             type="time"
+            className="field-input"
             value={hardStopTime}
             onChange={(e) => {
               setHardStopTime(e.target.value);
               setSaved(false);
             }}
-            style={{ display: 'block', marginTop: '0.25rem' }}
           />
-        </label>
-        <label>
-          Effort-Over-Outcome Recap / Energy Note
+        </div>
+        <div className="field-group">
+          <label htmlFor="energy-note-input" className="field-label">Effort-Over-Outcome Recap / Energy Note</label>
           <textarea
-            rows={4}
+            id="energy-note-input"
+            rows={5}
+            className="field-input"
             value={energyNote}
             onChange={(e) => {
               setEnergyNote(e.target.value);
               setSaved(false);
             }}
-            style={{ display: 'block', width: '100%', marginTop: '0.25rem' }}
           />
-        </label>
-        <button type="button" onClick={handleSave}>
-          Save Locally
-        </button>
-        {saved && <p style={{ color: '#1a7f37' }}>Saved on-device.</p>}
+        </div>
+        <div>
+          <button type="button" className="btn-pill btn-pill-dark" onClick={handleSave}>
+            Save Locally
+          </button>
+        </div>
+        {saved && <p className="alert-box alert-success" style={{ margin: 0 }}>Saved on-device.</p>}
       </div>
     </section>
   );

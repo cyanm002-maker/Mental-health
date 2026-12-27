@@ -16,9 +16,14 @@ export function ControlDrawer() {
   const [statusMessage, setStatusMessage] = useState('');
 
   useEffect(() => {
-    const state = readVaultState();
-    setPromptsPaused(state.promptsPaused);
-    setVisibilityMode(state.visibilityMode);
+    const sync = () => {
+      const state = readVaultState();
+      setPromptsPaused(state.promptsPaused);
+      setVisibilityMode(state.visibilityMode);
+    };
+    sync();
+    window.addEventListener('campuscare:vault-updated', sync);
+    return () => window.removeEventListener('campuscare:vault-updated', sync);
   }, []);
 
   function togglePrompts() {
@@ -26,8 +31,8 @@ export function ControlDrawer() {
     setPromptsPaused(next.promptsPaused);
     setStatusMessage(
       next.promptsPaused
-        ? 'Check-in prompts paused.'
-        : 'Check-in prompts active.',
+        ? 'Check-in prompts paused on this device.'
+        : 'Check-in prompts active again.',
     );
   }
 
@@ -45,74 +50,98 @@ export function ControlDrawer() {
     clearLocalVault();
     setPromptsPaused(false);
     setVisibilityMode('anonymous');
-    setStatusMessage('All on-device drafts and routine state cleared.');
+    setStatusMessage('All on-device drafts, mood logs, and routine state cleared.');
   }
 
   return (
-    <div style={{ marginTop: '1.5rem' }}>
-      <button type="button" onClick={() => setOpen((v) => !v)}>
-        {open ? 'Close Control & Privacy Drawer' : 'Control & Privacy Drawer'}
+    <>
+      <button
+        type="button"
+        className="drawer-fab"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+      >
+        <span
+          style={{
+            width: 8,
+            height: 8,
+            borderRadius: '50%',
+            background: visibilityMode === 'anonymous' ? '#3b6ad4' : '#69845c',
+            display: 'inline-block',
+          }}
+          aria-hidden="true"
+        />
+        <span>{open ? 'Close privacy' : 'Privacy controls'}</span>
       </button>
 
       {open && (
         <section
           aria-label="Control and Privacy Drawer"
-          style={{
-            marginTop: '0.75rem',
-            padding: '1rem',
-            border: '1px solid #d0d7de',
-            borderRadius: '6px',
-          }}
+          className="drawer-panel"
         >
-          <h2 style={{ marginTop: 0 }}>Your Controls &amp; Privacy</h2>
-          <ul>
-            <li>
-              <strong>On-device only:</strong> Balance schedules, drafts, and
-              energy notes stay in your browser.
-            </li>
-            <li>
-              <strong>Split identity:</strong> Anonymous posts use an unlinked
-              ephemeral token—never tied to your campus email, student ID, or
-              raw IP.
-            </li>
-          </ul>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+            <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 600 }}>Your Controls &amp; Privacy</h2>
+            <button
+              type="button"
+              className="btn-circle"
+              style={{ width: 28, height: 28, fontSize: '0.9rem' }}
+              onClick={() => setOpen(false)}
+              aria-label="Close privacy controls"
+            >
+              ×
+            </button>
+          </div>
 
-          <div style={{ marginBottom: '0.75rem' }}>
-            <strong>Current Visibility:</strong>{' '}
-            <span>{visibilityMode === 'anonymous' ? 'Anonymous' : 'Visible'}</span>
-            <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.4rem' }}>
+          <p style={{ margin: '0 0 0.85rem', fontSize: '0.8rem', lineHeight: 1.48, color: '#535f6b' }}>
+            Balance schedules, drafts, and check-ins stay strictly in your browser.
+            Anonymous posts use an unlinked ephemeral token &mdash; never tied to your campus email or ID.
+          </p>
+
+          <div style={{ marginBottom: '0.9rem' }}>
+            <div className="card-label" style={{ marginBottom: '0.45rem' }}>
+              Visibility Mode &middot; {visibilityMode === 'anonymous' ? 'Anonymous' : 'Visible'}
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
               <button
                 type="button"
+                className={`visibility-option${visibilityMode === 'anonymous' ? ' selected' : ''}`}
                 onClick={() => handleVisibilityChange('anonymous')}
-                disabled={visibilityMode === 'anonymous'}
               >
-                Use Anonymous Mode
+                <strong>Anonymous</strong>
+                <span>Unlinked session</span>
               </button>
               <button
                 type="button"
+                className={`visibility-option${visibilityMode === 'visible' ? ' selected' : ''}`}
                 onClick={() => handleVisibilityChange('visible')}
-                disabled={visibilityMode === 'visible'}
               >
-                Use Visible Mode
+                <strong>Visible</strong>
+                <span>Opt-in alias</span>
               </button>
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-            <button type="button" onClick={togglePrompts}>
-              {promptsPaused
-                ? 'Resume Check-in Prompts'
-                : 'Pause Check-in Prompts'}
+          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+            <button type="button" className="btn-pill" onClick={togglePrompts} style={{ flex: 1, fontSize: '0.78rem' }}>
+              {promptsPaused ? 'Resume prompts' : 'Pause prompts'}
             </button>
-            <button type="button" onClick={handleClearLocalState}>
-              Clear All Local State
+            <button
+              type="button"
+              className="btn-pill"
+              onClick={handleClearLocalState}
+              style={{ flex: 1, fontSize: '0.78rem', color: '#a83444' }}
+            >
+              Clear local data
             </button>
           </div>
+
           {statusMessage && (
-            <p style={{ marginBottom: 0, color: '#0969da' }}>{statusMessage}</p>
+            <p className="alert-box alert-success" style={{ marginBottom: 0, marginTop: '0.75rem', fontSize: '0.76rem' }}>
+              {statusMessage}
+            </p>
           )}
         </section>
       )}
-    </div>
+    </>
   );
 }

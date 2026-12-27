@@ -2,7 +2,7 @@ import type { VisibilityMode } from '@campuscare/shared-contracts';
 
 /**
  * Client-only vault for personal drafts, Hard-Stop schedules, visibility mode,
- * and effort recaps.
+ * mood check-ins, and effort recaps.
  * Privacy rule: All personal routine data stays on-device (localStorage)
  * and is never sent to CampusCare servers.
  */
@@ -16,6 +16,10 @@ export interface LocalVaultState {
   storyDraft: string;
   energyNote: string;
   authDisplayName: string;
+  authEmail: string;
+  isAuthenticatedPreview: boolean;
+  selectedMood: string;
+  completedHabits: string[];
 }
 
 const DEFAULT_STATE: LocalVaultState = {
@@ -25,6 +29,10 @@ const DEFAULT_STATE: LocalVaultState = {
   storyDraft: '',
   energyNote: '',
   authDisplayName: '',
+  authEmail: '',
+  isAuthenticatedPreview: false,
+  selectedMood: 'steady',
+  completedHabits: ['water', 'screen-break'],
 };
 
 export function readVaultState(): LocalVaultState {
@@ -43,6 +51,7 @@ export function writeVaultState(partial: Partial<LocalVaultState>): LocalVaultSt
   const next = { ...readVaultState(), ...partial };
   if (typeof window !== 'undefined') {
     window.localStorage.setItem(`${VAULT_PREFIX}state`, JSON.stringify(next));
+    window.dispatchEvent(new Event('campuscare:vault-updated'));
   }
   return next;
 }
@@ -60,4 +69,5 @@ export function clearLocalVault(): void {
   for (const key of keysToRemove) {
     window.localStorage.removeItem(key);
   }
+  window.dispatchEvent(new Event('campuscare:vault-updated'));
 }

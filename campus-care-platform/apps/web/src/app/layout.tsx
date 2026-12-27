@@ -1,40 +1,28 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ControlDrawer } from '@/components/ControlDrawer/ControlDrawer';
+import { SiteFooter } from '@/components/SiteFooter/SiteFooter';
+import { SiteHeader } from '@/components/SiteHeader/SiteHeader';
 import { SupportHubBar } from '@/components/SupportHubBar/SupportHubBar';
+import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'CampusCare — Student Mental Health & Balance',
+  title: 'CampusCare — Calm Minds & Academic–Social Balance',
   description:
-    'Zero-login peer support, moderated Failure Story Wall, and on-device academic-social balance tools.',
+    'A serene student mental health platform with anonymous peer support, Failure Story Wall, on-device hard-stop routines, and Supabase-ready sign-in.',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body style={{ fontFamily: 'system-ui, sans-serif', margin: 0 }}>
+      <body>
         <SupportHubBar />
-        <nav
-          aria-label="Primary"
-          style={{
-            display: 'flex',
-            gap: '1rem',
-            padding: '0.75rem 1rem',
-            borderBottom: '1px solid #eaeef2',
-          }}
-        >
-          <Link href="/">Home</Link>
-          <Link href="/login">Sign In / Visibility</Link>
-          <Link href="/rooms">Rooms</Link>
-          <Link href="/stories">Failure Story Wall</Link>
-          <Link href="/balance">Balance &amp; Hard-Stop</Link>
-          <Link href="/mod">Moderator Queue</Link>
-        </nav>
-        <main style={{ maxWidth: '880px', margin: '0 auto', padding: '1.5rem 1rem' }}>
-          {children}
-          <ControlDrawer />
-        </main>
+        <div className="app-shell">
+          <SiteHeader />
+          <main>{children}</main>
+          <SiteFooter />
+        </div>
+        <ControlDrawer />
       </body>
     </html>
   );
