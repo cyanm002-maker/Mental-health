@@ -7,10 +7,12 @@ const __dirname = path.dirname(__filename);
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   transpilePackages: ['@campuscare/shared-contracts'],
-  outputFileTracingRoot: path.join(__dirname, '../..'),
   images: {
     unoptimized: true,
   },
+  ...(process.env.VERCEL
+    ? {}
+    : { outputFileTracingRoot: path.join(__dirname, '../..') }),
 };
 
 export default nextConfig;
