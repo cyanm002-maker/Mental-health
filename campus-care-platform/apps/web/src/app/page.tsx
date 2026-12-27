@@ -1,6 +1,6 @@
-import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { HomeHeroActions } from "@/components/hero-actions";
 import { PrivacyBadge } from "@/components/ui";
 
 const SPLIT = [
@@ -21,10 +21,7 @@ export default function Home() {
           <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-slate-700">
             Talk with other students without giving your name. Read how people got through a setback. Find a campus counsellor when you want one.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Link href="/rooms" className="btn btn-primary min-h-13 px-6 text-lg">Enter anonymously <ArrowRight size={20} aria-hidden /></Link>
-            <Link href="/login" className="btn-text text-base">Login</Link>
-          </div>
+          <HomeHeroActions />
           <p className="mt-8 max-w-[34rem] border-l-4 border-terra-600 pl-4 text-slate-700">
             CampusCare is peer support and signposting. It is not therapy, diagnosis or an emergency service.
           </p>
