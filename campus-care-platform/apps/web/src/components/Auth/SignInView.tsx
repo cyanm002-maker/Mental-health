@@ -66,7 +66,7 @@ export function SignInView() {
           <FloatingGlassBubbles />
         </div>
 
-        <div className="auth-art-overlay" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="auth-art-overlay auth-badge-row">
           <span className="tag-pill" style={{ background: 'rgba(255,255,255,0.82)' }}>
             Split-Identity Privacy
           </span>

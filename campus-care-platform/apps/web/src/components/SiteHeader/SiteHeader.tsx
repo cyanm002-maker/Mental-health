@@ -28,6 +28,10 @@ export function SiteHeader() {
     return () => window.removeEventListener('campuscare:vault-updated', sync);
   }, []);
 
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
   return (
     <header className="site-header">
       <Link href="/" className="brand-mark" aria-label="CampusCare Home">
@@ -55,12 +59,15 @@ export function SiteHeader() {
       </nav>
 
       <div className="header-actions">
-        <Link href="/signin" className="btn-pill" style={{ padding: '0.52rem 1rem' }}>
+        <Link href="/signin" className="btn-pill header-desktop-cta" style={{ padding: '0.52rem 1rem' }}>
           {displayName ? `Hi, ${displayName.split(' ')[0]}` : 'Sign in'}
         </Link>
-        <Link href="/signup" className="btn-pill btn-pill-dark" style={{ padding: '0.54rem 1.15rem' }}>
+        <Link href="/signup" className="btn-pill btn-pill-dark header-desktop-cta" style={{ padding: '0.54rem 1.15rem' }}>
           <span>Start program</span>
           <span className="btn-dot" aria-hidden="true" />
+        </Link>
+        <Link href="/signin" className="btn-pill header-mobile-signin">
+          {displayName ? displayName.split(' ')[0] : 'Sign in'}
         </Link>
         <button
           type="button"
@@ -74,38 +81,32 @@ export function SiteHeader() {
       </div>
 
       {menuOpen && (
-        <div
-          style={{
-            position: 'absolute',
-            top: 'calc(100% + 0.5rem)',
-            left: 0,
-            right: 0,
-            background: 'rgba(255,255,255,0.96)',
-            backdropFilter: 'blur(18px)',
-            borderRadius: '24px',
-            padding: '1rem',
-            border: '1px solid rgba(16,21,27,0.08)',
-            boxShadow: '0 20px 50px rgba(24,52,92,0.12)',
-            display: 'grid',
-            gap: '0.35rem',
-          }}
-        >
-          {NAV_ITEMS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`nav-link${pathname === item.href ? ' active' : ''}`}
-              onClick={() => setMenuOpen(false)}
-            >
-              {item.label}
+        <div className="mobile-menu-panel">
+          {NAV_ITEMS.map((item) => {
+            const isActive =
+              item.href === '/'
+                ? pathname === '/'
+                : pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`nav-link${isActive ? ' active' : ''}`}
+                onClick={() => setMenuOpen(false)}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+          <div className="mobile-menu-ctas">
+            <Link href="/signin" className="btn-pill" onClick={() => setMenuOpen(false)}>
+              Sign in
             </Link>
-          ))}
-          <Link href="/signin" className="nav-link" onClick={() => setMenuOpen(false)}>
-            Sign In
-          </Link>
-          <Link href="/signup" className="nav-link" onClick={() => setMenuOpen(false)}>
-            Sign Up
-          </Link>
+            <Link href="/signup" className="btn-pill btn-pill-dark" onClick={() => setMenuOpen(false)}>
+              <span>Start program</span>
+              <span className="btn-dot" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       )}
     </header>

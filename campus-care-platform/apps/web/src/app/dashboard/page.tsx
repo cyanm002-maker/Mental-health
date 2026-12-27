@@ -168,7 +168,7 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
+        <div className="dash-banner-actions">
           <Link href="/rooms" className="btn-pill btn-pill-soft">
             Open Anonymous Rooms
           </Link>
@@ -391,7 +391,7 @@ export default function DashboardPage() {
               Reach peers or confidential help anytime
             </h3>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem', marginBottom: '1rem' }}>
+            <div className="quick-links-grid">
               <Link href="/rooms" className="visibility-option" style={{ background: '#f5f9fc' }}>
                 <strong>Anonymous Rooms</strong>
                 <span>Library, Canteen &amp; Exams</span>

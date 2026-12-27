@@ -47,6 +47,8 @@ export function PillarCarousel() {
   const dragState = useRef({ startX: 0, scrollLeft: 0, moved: false });
 
   function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    // Let native touch scrolling handle momentum & vertical page scroll on phones
+    if (e.pointerType === 'touch') return;
     const el = trackRef.current;
     if (!el) return;
     setIsDragging(true);
@@ -58,7 +60,7 @@ export function PillarCarousel() {
   }
 
   function onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
-    if (!isDragging || !trackRef.current) return;
+    if (e.pointerType === 'touch' || !isDragging || !trackRef.current) return;
     const dx = e.clientX - dragState.current.startX;
     if (Math.abs(dx) > 5) dragState.current.moved = true;
     trackRef.current.scrollLeft = dragState.current.scrollLeft - dx * 1.25;
