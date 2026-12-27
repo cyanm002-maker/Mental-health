@@ -1,243 +1,90 @@
-import Link from 'next/link';
-import {
-  BreathingGuideTrigger,
-  PillarCarousel,
-} from '@/components/Landing/LandingInteractive';
-import { HeroNeuralOrb } from '@/components/VisualArt/HeroNeuralOrb';
-import { PillarArtwork } from '@/components/VisualArt/PillarArtwork';
+import { ArrowRight } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { PrivacyBadge } from "@/components/ui";
 
-const STUDENT_STORIES = [
-  {
-    kicker: 'Peer Support Room',
-    quote: 'Out of every wellness app I tried, dropping into an anonymous room before midterms felt the most genuinely calm.',
-    name: 'Anonymous Maple',
-    meta: '2nd Year Engineering',
-    initials: 'AM',
-  },
-  {
-    kicker: 'Hard-Stop Routine',
-    quote: 'Setting a quiet 9:30 PM hard stop gave me my evenings back without the guilt of leaving tabs open.',
-    name: 'Riya K.',
-    meta: 'Final Year Design',
-    initials: 'RK',
-  },
-  {
-    kicker: 'Failure Story Wall',
-    quote: 'Reading honest placement rejections reminded me that one rough week does not define my whole degree.',
-    name: 'Anonymous Cedar',
-    meta: '3rd Year Economics',
-    initials: 'AC',
-  },
-  {
-    kicker: 'Daily Check-In',
-    quote: 'My mood and sleep steadied noticeably after just ten days of tracking effort instead of only exam outcomes.',
-    name: 'Kabir M.',
-    meta: 'Postgrad Research',
-    initials: 'KM',
-  },
+const SPLIT = [
+  ["Your plan, hard stop and weekly recap", "Messages in rooms, under a made-up name"],
+  ["Notes to your future self", "Stories, after a moderator approves them"],
+  ["Drafts you have not sent", "Reports, without who sent them"],
+  ["Stories you saved for later", "A random session code, gone in 12 hours"],
 ];
 
-const MARQUEE_PHRASES = [
-  'FREE 24/7 TELE-MANAS HELPLINE: 14416',
-  'ANONYMOUS BY DEFAULT',
-  'NO CAMPUS EMAIL REQUIRED',
-  'ON-DEVICE HARD-STOP PLANNER',
-  'MODERATED FAILURE STORY WALL',
-  'SUPABASE-READY AUTH FLOW',
-];
-
-export default function HomePage() {
+export default function Home() {
   return (
-    <div>
-      {/* 1. HERO CANVAS */}
-      <section className="hero-frame" aria-label="CampusCare Hero">
-        <div className="hero-canvas-layer">
-          <HeroNeuralOrb />
-        </div>
-
-        <div className="hero-top-row">
-          <Link href="/dashboard" className="hero-mini-card">
-            <div className="hero-mini-thumb">
-              <PillarArtwork variant="stillness" />
-              <span className="hero-mini-badge">1</span>
-            </div>
-            <p className="hero-mini-caption">
-              Stay grounded with <strong>Campus + Care</strong>
-            </p>
-          </Link>
-
-          <div className="hero-status-chip">
-            <span className="support-dot" aria-hidden="true" />
-            <span>Zero-login &amp; anonymous ready</span>
-          </div>
-        </div>
-
-        <div className="hero-bottom-row">
-          <div className="hero-headline-panel">
-            <div className="hero-tag-row">
-              <span className="tag-pill tag-pill-accent">Mental Health</span>
-              <span className="tag-pill">Calm academic&ndash;social balance</span>
-            </div>
-            <h1 className="hero-title">
-              Calm Minds
-              <br />
-              and Real Balance
-            </h1>
-            <div className="hero-actions">
-              <Link href="/signup" className="btn-pill btn-pill-dark">
-                <span>Start program</span>
-                <span className="btn-dot" aria-hidden="true" />
-              </Link>
-              <Link href="/signin" className="btn-pill">
-                Sign in
-              </Link>
-              <Link
-                href="/q/library"
-                style={{
-                  fontSize: '0.84rem',
-                  color: '#3b6ad4',
-                  fontWeight: 500,
-                  marginLeft: '0.25rem',
-                }}
-              >
-                Enter anonymously &rarr;
-              </Link>
-            </div>
-          </div>
-
-          <div className="hero-right-glass">
-            <h3>Stay steady with CampusCare</h3>
-            <p>
-              Small daily check-ins, anonymous peer spaces, and on-device hard-stop schedules designed for student life.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. DRAG CAROUSEL + MARQUEE + EDITORIAL STATEMENT */}
-      <section className="section-white" aria-label="Core Pathways">
-        <PillarCarousel />
-
-        <div className="marquee-wrap" aria-hidden="true">
-          <div className="marquee-track">
-            {[...MARQUEE_PHRASES, ...MARQUEE_PHRASES].map((text, idx) => (
-              <span key={idx} className="marquee-item">
-                <span>&bull;</span>
-                <span>{text}</span>
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="editorial-split">
-          <p className="editorial-aside">
-            Notice hidden routine shifts early, take small low-friction pauses, and reach confidential help whenever you need a steady voice.
+    <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      <section className="grid items-center gap-x-12 gap-y-8 pt-10 pb-16 lg:grid-cols-[1.1fr_0.9fr] lg:pt-12">
+        <div>
+          <h1 className="text-[clamp(2.4rem,5.4vw,4.4rem)] leading-[1.04] font-bold text-sage-800">
+            A place to say the semester is not going to plan.
+          </h1>
+          <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-slate-700">
+            Talk with other students without giving your name. Read how people got through a setback. Find a campus counsellor when you want one.
           </p>
-          <h2 className="editorial-headline">
-            Steady routines and lighter days after the first week.
-          </h2>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Link href="/rooms" className="btn btn-primary min-h-13 px-6 text-lg">Enter anonymously <ArrowRight size={20} aria-hidden /></Link>
+            <Link href="/login" className="btn-text text-base">Login</Link>
+          </div>
+          <p className="mt-8 max-w-[34rem] border-l-4 border-terra-600 pl-4 text-slate-700">
+            CampusCare is peer support and signposting. It is not therapy, diagnosis or an emergency service.
+          </p>
+        </div>
+        <Image src="/images/courtyard.jpg" alt="Painting of a neem tree with a stone bench around it in a college courtyard at dusk" width={1176} height={1568} priority sizes="(max-width: 1024px) 100vw, 45vw" className="painting mx-auto max-h-[42rem] w-full object-contain max-lg:max-h-[26rem]" />
+      </section>
+
+      <section aria-labelledby="inside" className="pb-20">
+        <h2 id="inside" className="mb-6 text-3xl font-bold">What you can do here</h2>
+        <div className="grid gap-4 lg:grid-cols-12">
+          <Link href="/rooms" className="panel group p-6 hover:border-sage-600 sm:p-8 lg:col-span-7 lg:row-span-2">
+            <div className="flex flex-wrap items-center justify-between gap-3"><h3 className="text-2xl font-bold">Sit in a topic room</h3><PrivacyBadge kind="shared" /></div>
+            <p className="mt-2 max-w-prose text-slate-700">Exams, placements, family, hostel. Read along or write one line. For something quieter, ask for a Mood Buddy: one person, fifteen minutes.</p>
+            <div className="mt-8 space-y-6 border-t border-line pt-6">
+              {[
+                ["Slow Heron 41", "I think the failing part is what I'm actually scared of, not the paper."],
+                ["Mild Ferry 18", "Closing the laptop at 11 tonight whatever happens. Saying it here so I do it."],
+                ["Patient Jamun 22", "Same. 11 it is."],
+              ].map(([who, text]) => (
+                <div key={who}><p className="text-sm font-semibold text-sage-600">{who}</p><p className="voice text-lg">{text}</p></div>
+              ))}
+            </div>
+          </Link>
+          <Link href="/stories" className="rounded-panel bg-sage-800 p-6 text-white hover:bg-[#1e3126] sm:p-8 lg:col-span-5">
+            <h3 className="text-2xl font-bold">Read a failure story</h3>
+            <p className="voice mt-4 text-xl leading-snug">&ldquo;I deleted the sheet and kept a list of questions I had learned to answer instead.&rdquo;</p>
+            <p className="mt-4 text-sage-200">Setbacks from students, each with what helped afterwards.</p>
+          </Link>
+          <Link href="/balance" className="panel p-6 hover:border-sage-600 sm:p-8 lg:col-span-5">
+            <div className="flex flex-wrap items-center justify-between gap-3"><h3 className="text-2xl font-bold">Give the day an end</h3><PrivacyBadge kind="local" /></div>
+            <p className="mt-2 text-slate-700">Plan around your energy, then draw a line where work stops.</p>
+            <div aria-hidden className="mt-5 text-sm font-medium">
+              <div className="flex gap-2"><span className="w-1/2 rounded-ctl bg-slate-200 px-3 py-2">Signals revision</span><span className="w-1/3 rounded-ctl bg-terra-100 px-3 py-2">Dinner, friends</span></div>
+              <div className="mt-3 flex items-center gap-3 font-bold text-terra-600"><span className="h-0.5 flex-1 bg-terra-600" />Hard stop, 9:30 pm</div>
+            </div>
+          </Link>
+          <Link href="/q/library" className="panel grid items-center gap-4 p-6 hover:border-sage-600 lg:col-span-5">
+            <Image src="/images/library.jpg" alt="" width={1568} height={882} sizes="(max-width: 1024px) 90vw, 35vw" className="painting w-full" />
+            <div><h3 className="text-xl font-bold">Scan in from the library or canteen</h3><p className="mt-1 text-slate-700">Posters around campus open a room straight away. Nothing to install.</p></div>
+          </Link>
+          <Link href="/resources" className="flex flex-col justify-between gap-8 rounded-panel bg-slate-200 p-6 hover:bg-[#bccad2] sm:p-8 lg:col-span-7">
+            <div><h3 className="text-2xl font-bold">Find a person whose job is to help</h3><p className="mt-2 max-w-prose text-slate-700">Counsellors, peer hours and the academic advising desk, with opening times and the languages they speak.</p></div>
+            <p className="text-5xl font-bold tracking-tight sm:text-6xl">14416<span className="mt-1 block text-base font-medium tracking-normal">Tele-MANAS, free, day and night, across India</span></p>
+          </Link>
         </div>
       </section>
 
-      {/* 3. CIRCULAR COLLAGE SECTION */}
-      <section className="collage-section" aria-label="Community Stories and Guided Resets">
-        <h2 className="section-heading">
-          Over 250+ student stories &amp; guided resets
-        </h2>
-        <p className="section-sub">
-          Tap the center button for a quiet 4-7-8 breathing cycle, or step into the moderated Failure Story Wall.
-        </p>
-
-        <div className="collage-grid">
-          <div className="collage-orb collage-orb-md">
-            <PillarArtwork variant="warm" />
-          </div>
-          <div className="collage-orb collage-orb-sm">
-            <PillarArtwork variant="ceramic" />
-          </div>
-          <div className="collage-orb collage-orb-lg">
-            <div style={{ position: 'absolute', inset: 0 }}>
-              <PillarArtwork variant="stillness" />
-            </div>
-            <div style={{ position: 'relative', zIndex: 2 }}>
-              <BreathingGuideTrigger variant="dark" label="Start guided breathing preview" />
-            </div>
-          </div>
-          <div className="collage-orb collage-orb-sm">
-            <PillarArtwork variant="botanical" />
-          </div>
-          <div className="collage-orb collage-orb-md">
-            <div style={{ position: 'absolute', inset: 0 }}>
-              <PillarArtwork variant="warm" />
-            </div>
-            <Link
-              href="/stories"
-              className="btn-pill"
-              style={{ position: 'relative', zIndex: 2, fontSize: '0.76rem', padding: '0.45rem 0.9rem' }}
-            >
-              Read stories
-            </Link>
-          </div>
+      <section aria-labelledby="privacy" className="grid gap-8 lg:grid-cols-[1fr_2fr]">
+        <div>
+          <h2 id="privacy" className="text-3xl font-bold">Where your words go</h2>
+          <p className="mt-3 text-slate-700">Two badges appear across CampusCare. They always mean the same thing. Logging in never connects to rooms or stories.</p>
         </div>
-      </section>
-
-      {/* 4. TILTED TESTIMONIALS / STORIES SECTION */}
-      <section className="testimonials-section" aria-label="What students say">
-        <div style={{ textAlign: 'center' }}>
-          <h2 className="section-heading">What students say</h2>
-        </div>
-
-        <div className="tilted-row">
-          {STUDENT_STORIES.map((story) => (
-            <article key={story.name} className="story-tilt-card">
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span className="story-kicker">{story.kicker}</span>
-                  <span className="story-quote-mark" aria-hidden="true">&rdquo;</span>
-                </div>
-                <p className="story-quote-text">{story.quote}</p>
-              </div>
-              <div className="story-author">
-                <div className="story-avatar" aria-hidden="true">{story.initials}</div>
-                <div>
-                  <div className="story-author-name">{story.name}</div>
-                  <div className="story-author-meta">{story.meta}</div>
-                </div>
-              </div>
-            </article>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {([["local", 0, "Stays in this browser. We cannot read it."], ["shared", 1, "Saved on our server. Moderators can review it."]] as const).map(([kind, i, line]) => (
+            <div key={kind} className={`rounded-panel p-6 ${kind === "local" ? "bg-sage-100" : "bg-slate-100"}`}>
+              <PrivacyBadge kind={kind} />
+              <p className="mt-3 font-semibold">{line}</p>
+              <ul className="mt-3 space-y-2 text-slate-700">{SPLIT.map((r) => <li key={r[i]}>{r[i]}</li>)}</ul>
+            </div>
           ))}
-        </div>
-      </section>
-
-      {/* 5. SOFT SAGE GUIDED STILLNESS SECTION */}
-      <section className="sage-section" aria-label="Guided Stillness">
-        <div className="sage-eyebrow">Guided Stillness</div>
-        <h2 className="section-heading" style={{ maxWidth: 520 }}>
-          Video Guided Check-Ins
-        </h2>
-        <p className="section-sub">
-          Pair gentle breathing resets with your private on-device Hard-Stop schedule inside the CampusCare dashboard.
-        </p>
-
-        <div className="sage-ring-wrap">
-          <div className="sage-ring-inner">
-            <div style={{ position: 'absolute', inset: 0 }}>
-              <PillarArtwork variant="botanical" />
-            </div>
-            <div style={{ position: 'relative', zIndex: 2 }}>
-              <BreathingGuideTrigger variant="light" label="Play guided stillness check-in" />
-            </div>
-          </div>
-        </div>
-
-        <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-          <Link href="/dashboard" className="btn-pill btn-pill-dark">
-            <span>Open Dashboard</span>
-            <span className="btn-dot" aria-hidden="true" />
-          </Link>
-          <Link href="/signup" className="btn-pill">
-            Create free account
-          </Link>
         </div>
       </section>
     </div>

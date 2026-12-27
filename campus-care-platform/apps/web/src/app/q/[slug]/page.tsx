@@ -1,29 +1,23 @@
-import Link from 'next/link';
+import type { Metadata } from "next";
+import Link from "next/link";
+import { roomBySlug, ROOMS } from "@/lib/content";
+import { QrEntry } from "./entry";
 
-interface QrEntryPageProps {
-  params: Promise<{ slug: string }>;
+type P = { params: Promise<{ slug: string }> };
+export async function generateMetadata({ params }: P): Promise<Metadata> {
+  return { title: roomBySlug((await params).slug)?.name ?? "Find a room" };
 }
 
-export default async function QrEntryPage({ params }: QrEntryPageProps) {
-  const { slug } = await params;
-
+export default async function Page({ params }: P) {
+  const room = roomBySlug((await params).slug);
+  if (room) return <QrEntry room={room} />;
   return (
-    <section className="subpage-card">
-      <div className="card-label">Zero-Login QR Entry</div>
-      <h1 className="auth-heading" style={{ fontSize: 'clamp(2rem, 4vw, 2.8rem)' }}>
-        QR Check-In: {slug}
-      </h1>
-      <p className="auth-sub" style={{ maxWidth: 600 }}>
-        You entered anonymously via the <strong>{slug}</strong> campus QR point. No account or personal details are required.
-      </p>
-      <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-        <Link href={`/rooms?entry=${encodeURIComponent(slug)}`} className="btn-pill btn-pill-dark">
-          Continue to {slug} Room
-        </Link>
-        <Link href="/dashboard" className="btn-pill">
-          Open Dashboard
-        </Link>
+    <div className="mx-auto max-w-md px-4 pt-12">
+      <h1 className="text-3xl font-bold">This poster points to a room that has closed.</h1>
+      <p className="mt-3 text-slate-700">These places are open:</p>
+      <div className="mt-5 grid gap-3">
+        {ROOMS.filter((r) => r.place).map((r) => <Link key={r.slug} href={`/q/${r.slug}`} className="btn btn-line">{r.place!.label}</Link>)}
       </div>
-    </section>
+    </div>
   );
 }

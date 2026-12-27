@@ -1,34 +1,22 @@
-import type { Metadata, Viewport } from 'next';
-import type { ReactNode } from 'react';
-import { ControlDrawer } from '@/components/ControlDrawer/ControlDrawer';
-import { SiteFooter } from '@/components/SiteFooter/SiteFooter';
-import { SiteHeader } from '@/components/SiteHeader/SiteHeader';
-import { SupportHubBar } from '@/components/SupportHubBar/SupportHubBar';
-import './globals.css';
-
-export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
-  viewportFit: 'cover',
-};
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+import "@fontsource-variable/schibsted-grotesk/wght.css";
+import "@fontsource-variable/literata/wght.css";
+import "./globals.css";
+import { Shell } from "@/components/shell";
 
 export const metadata: Metadata = {
-  title: 'CampusCare — Calm Minds & Academic–Social Balance',
+  title: { default: "CampusCare", template: "%s | CampusCare" },
   description:
-    'A serene student mental health platform with anonymous peer support, Failure Story Wall, on-device hard-stop routines, and Supabase-ready sign-in.',
+    "Anonymous peer support, stories of setbacks and a private planner for students in India. Not therapy, diagnosis or an emergency service.",
 };
+export const viewport: Viewport = { themeColor: "#f7f4ed" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body>
-        <SupportHubBar />
-        <div className="app-shell">
-          <SiteHeader />
-          <main>{children}</main>
-          <SiteFooter />
-        </div>
-        <ControlDrawer />
+      <body className="antialiased">
+        <Shell>{children}</Shell>
       </body>
     </html>
   );
