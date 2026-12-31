@@ -7,8 +7,7 @@ import { Shell } from "@/components/shell";
 
 export const metadata: Metadata = {
   title: { default: "CampusCare", template: "%s | CampusCare" },
-  description:
-    "Anonymous peer support, stories of setbacks and a private planner for students in India. Not therapy, diagnosis or an emergency service.",
+  description: "CampusCare authentication starter powered by Next.js and Supabase Auth.",
 };
 export const viewport: Viewport = { themeColor: "#f7f4ed" };
 

@@ -1,6 +1,4 @@
 "use client";
-import { ArrowRight } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Notice } from "@/components/ui";
@@ -9,9 +7,9 @@ import { DEMO_ACCOUNTS, type Role } from "@/lib/content";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
 
 const ROLES: Record<Role, [string, string]> = {
-  student: ["Student, optional", "Only needed to request a counsellor slot"],
-  moderator: ["Moderator", "Reviews stories and reports"],
-  counsellor: ["Counsellor", "Sees escalated items and slot requests"],
+  student: ["Student", "Standard user account"],
+  moderator: ["Moderator", "Content review role"],
+  counsellor: ["Counsellor", "Support staff role"],
 };
 
 export function LoginForm({ asStudent }: { asStudent: boolean }) {
@@ -99,40 +97,21 @@ export function LoginForm({ asStudent }: { asStudent: boolean }) {
   }
 
   return (
-    <div className="mx-auto grid max-w-5xl gap-10 px-4 pt-10 sm:px-6 md:grid-cols-2 md:gap-16 md:pt-16">
-      <div>
-        <h1 className="text-4xl font-bold">You probably don&apos;t need to log in</h1>
-        <p className="mt-4 text-lg text-slate-700">Rooms, stories and the planner all work without an account.</p>
-        <Link href="/rooms" className="btn btn-primary mt-6 min-h-13 px-6 text-lg">
-          Continue anonymously <ArrowRight size={20} aria-hidden />
-        </Link>
-        <section className="mt-10" aria-labelledby="wall">
-          <h2 id="wall" className="text-xl font-bold">The wall between the two</h2>
-          <div className="mt-4 grid grid-cols-[1fr_auto_1fr] text-[0.95rem]">
-            <div className="rounded-l-panel bg-sage-100 p-4">
-              <strong>Anonymous side</strong>
-              <p className="mt-1">Rooms, stories, Mood Buddy. A random code for this tab.</p>
-            </div>
-            <div aria-hidden className="w-1.5 bg-slate-900" />
-            <div className="rounded-r-panel bg-slate-100 p-4">
-              <strong>Login side</strong>
-              <p className="mt-1">Moderation and slot requests. A separate Supabase session, sent only there.</p>
-            </div>
-          </div>
-          <p className="mt-4 text-slate-700">
-            Our database has no link from an account to an anonymous session. Moderators see what was written, not who wrote it.
-          </p>
-        </section>
-      </div>
-
-      <form onSubmit={submit} className="panel h-fit space-y-5 p-6 sm:p-8">
+    <div className="mx-auto max-w-md px-4 pt-12 sm:px-6 md:pt-16">
+      <form onSubmit={submit} className="panel space-y-5 p-6 sm:p-8">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-2xl font-bold">{mode === "login" ? "Login" : "Sign up"}</h2>
+          <h1 className="text-2xl font-bold text-sage-800">
+            {mode === "login" ? "Login" : "Sign up"}
+          </h1>
           <div className="flex gap-1.5" role="group" aria-label="Auth mode">
             <button
               type="button"
               aria-pressed={mode === "login"}
-              onClick={() => { setMode("login"); setErr(""); setInfo(""); }}
+              onClick={() => {
+                setMode("login");
+                setErr("");
+                setInfo("");
+              }}
               className="chip"
             >
               Log in
@@ -140,7 +119,11 @@ export function LoginForm({ asStudent }: { asStudent: boolean }) {
             <button
               type="button"
               aria-pressed={mode === "signup"}
-              onClick={() => { setMode("signup"); setErr(""); setInfo(""); }}
+              onClick={() => {
+                setMode("signup");
+                setErr("");
+                setInfo("");
+              }}
               className="chip"
             >
               Sign up
@@ -170,7 +153,11 @@ export function LoginForm({ asStudent }: { asStudent: boolean }) {
                   type="radio"
                   name="role"
                   checked={role === r}
-                  onChange={() => { setRole(r); setErr(""); setInfo(""); }}
+                  onChange={() => {
+                    setRole(r);
+                    setErr("");
+                    setInfo("");
+                  }}
                   className="size-4 accent-sage-600"
                 />
                 <span>
@@ -210,7 +197,11 @@ export function LoginForm({ asStudent }: { asStudent: boolean }) {
         </label>
 
         {info && <Notice>{info}</Notice>}
-        {err && <p role="alert" className="text-terra-800">{err}</p>}
+        {err && (
+          <p role="alert" className="text-terra-800">
+            {err}
+          </p>
+        )}
 
         <button className="btn btn-primary w-full" disabled={busy}>
           {busy ? "Checking..." : mode === "signup" ? "Create account" : "Log in"}
@@ -218,7 +209,11 @@ export function LoginForm({ asStudent }: { asStudent: boolean }) {
 
         <p className="border-t border-line pt-4 text-sm text-slate-700">
           Trying without Supabase?{" "}
-          <button type="button" className="font-semibold underline underline-offset-4" onClick={demo}>
+          <button
+            type="button"
+            className="font-semibold underline underline-offset-4"
+            onClick={demo}
+          >
             Fill in the {role} demo account
           </button>
         </p>
