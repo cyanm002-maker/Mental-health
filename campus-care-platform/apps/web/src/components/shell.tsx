@@ -3,7 +3,8 @@ import { Copy, LogOut, Menu, Phone, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { clearLocal, copyText, errText, forgetAnon, quickExit, roleApi, setStaffToken, THEME_OPTIONS, useHasAnon, useLocalKeys, usePrefs, useRoleToken, useStaffUser } from "@/lib/client";
+import { clearAllAudio } from "@/lib/audioStore";
+import { clearLocal, copyText, errText, forgetAnon, quickExit, roleApi, setStaffToken, THEME_OPTIONS, useHasAnon, useLocal, useLocalKeys, useMounted, usePrefs, useRoleToken, useStaffUser } from "@/lib/client";
 import { HELPLINE } from "@/lib/content";
 import { ArchitectureDialog } from "./architecture";
 import { Dialog, Notice, PrivacyBadge, Switch } from "./ui";
@@ -233,21 +234,54 @@ const KEY_NAMES: [string, string][] = [
   ["cc.muted", "People you muted"],
   ["cc.blocked", "People you blocked"],
   ["cc.plan", "Balance plan"],
+  ["cc.signals", "Daily signal check-ins and baseline"],
+  ["cc.nudges", "Micro-action nudges and 3-day check-in"],
+  ["cc.resetKit", "My Reset Kit"],
   ["cc.capsules", "Notes to your future self"],
+  ["cc.voiceNotes", "Private voice-note drop box"],
   ["cc.reflection", "Weekly reflection"],
+];
+
+const NUDGES_INIT = { snoozedUntil: null as number | null, dismissed: [] as string[], pending: null as unknown };
+const SNOOZE_OPTIONS: readonly { label: string; ms: number | null }[] = [
+  { label: "Off", ms: null },
+  { label: "24 hours", ms: 86_400_000 },
+  { label: "3 days", ms: 3 * 86_400_000 },
+  { label: "7 days", ms: 7 * 86_400_000 },
 ];
 
 function Controls({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [prefs, setPrefs] = usePrefs();
+  const [nudgeState, setNudgeState] = useLocal("cc.nudges", NUDGES_INIT);
   const stored = useLocalKeys();
   const hasAnon = useHasAnon();
   const [done, setDone] = useState("");
   const [sure, setSure] = useState(false);
+  const mounted = useMounted();
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!done) return;
     const t = setTimeout(() => setDone(""), 6000);
     return () => clearTimeout(t);
   }, [done]);
+
+  const isSnoozed = mounted && nudgeState.snoozedUntil !== null && nudgeState.snoozedUntil > now;
+  const activeSnooze = !isSnoozed
+    ? null
+    : nudgeState.snoozedUntil! - now <= 25 * 3_600_000
+      ? 86_400_000
+      : nudgeState.snoozedUntil! - now <= 3.1 * 86_400_000
+        ? 3 * 86_400_000
+        : 7 * 86_400_000;
+  const resumeLabel = isSnoozed
+    ? new Date(nudgeState.snoozedUntil!).toLocaleString("en-IN", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        hour: "numeric",
+        minute: "2-digit",
+      })
+    : "";
 
   return (
     <Dialog open={open} onClose={() => { setSure(false); setDone(""); onClose(); }} drawer title="Privacy controls">
@@ -255,6 +289,59 @@ function Controls({ open, onClose }: { open: boolean; onClose: () => void }) {
         <section className="space-y-3">
           <Switch checked={prefs.pausePrompts} onChange={(v) => setPrefs({ ...prefs, pausePrompts: v })} label="Pause prompts" hint="No conversation starters or planner suggestions." />
           <Switch checked={prefs.hideFeeds} onChange={(v) => setPrefs({ ...prefs, hideFeeds: v })} label="Hide community feeds" hint="Rooms and stories stay quiet until you turn them back on." />
+        </section>
+
+        <section>
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <h3 className="text-lg font-bold">Nudges &amp; snooze</h3>
+            <PrivacyBadge kind="local" />
+          </div>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Snooze nudges">
+            {SNOOZE_OPTIONS.map((opt) => (
+              <button
+                key={opt.label}
+                type="button"
+                className="chip"
+                aria-pressed={activeSnooze === opt.ms}
+                onClick={() => {
+                  const ts = Date.now();
+                  setNow(ts);
+                  setNudgeState((prev) => ({
+                    ...prev,
+                    snoozedUntil: opt.ms === null ? null : ts + opt.ms,
+                  }));
+                  setDone(opt.ms === null ? "Nudges resumed." : `Nudges snoozed for ${opt.label}.`);
+                }}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-sm text-slate-600">
+            {isSnoozed
+              ? `Nudges will resume ${resumeLabel}.`
+              : "Nudges are active (unless paused above)."}
+          </p>
+          <div className="mt-4 space-y-2 border-t border-line pt-3">
+            <Switch
+              checked={prefs.nudgeBaseline !== false}
+              onChange={(v) => setPrefs({ ...prefs, nudgeBaseline: v })}
+              label="Baseline signals"
+              hint="Gentle shift notes below your private baseline graph."
+            />
+            <Switch
+              checked={prefs.nudgeMicro !== false}
+              onChange={(v) => setPrefs({ ...prefs, nudgeMicro: v })}
+              label="Micro-action nudges"
+              hint="Small step cards tied to dipped signals."
+            />
+            <Switch
+              checked={prefs.nudgeHardStop !== false}
+              onChange={(v) => setPrefs({ ...prefs, nudgeHardStop: v })}
+              label="Hard Stop reminder"
+              hint="Note when an academic block runs past your Hard Stop."
+            />
+          </div>
         </section>
 
         <section>
@@ -306,7 +393,7 @@ function Controls({ open, onClose }: { open: boolean; onClose: () => void }) {
           <div className="mt-3 flex flex-wrap gap-2">
             <button className="btn btn-line" onClick={() => { const n = clearLocal("cc.draft."); setDone(n ? "Drafts cleared from this device." : "There were no drafts to clear."); }}>Clear drafts</button>
             {sure ? (
-              <button className="btn btn-crisis" onClick={() => { clearLocal(); setSure(false); setDone("Local vault cleared. Nothing from CampusCare is left in this browser's storage except your current anonymous session."); }}>Yes, clear everything</button>
+              <button className="btn btn-crisis" onClick={() => { clearLocal(); void clearAllAudio().catch(() => {}); setSure(false); setDone("Local vault cleared. Nothing from CampusCare is left in this browser's storage except your current anonymous session."); }}>Yes, clear everything</button>
             ) : (
               <button className="btn btn-line" onClick={() => setSure(true)} disabled={!stored.length}>Clear everything local</button>
             )}

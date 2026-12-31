@@ -86,8 +86,22 @@ export const THEME_OPTIONS: readonly { id: ThemeId; label: string; swatch: strin
   { id: "midnight", label: "Midnight", swatch: "#141a1e" },
 ];
 
-export type Prefs = { pausePrompts: boolean; hideFeeds: boolean; theme: ThemeId };
-const PREFS: Prefs = { pausePrompts: false, hideFeeds: false, theme: "sage" };
+export type Prefs = {
+  pausePrompts: boolean;
+  hideFeeds: boolean;
+  theme: ThemeId;
+  nudgeBaseline?: boolean;
+  nudgeMicro?: boolean;
+  nudgeHardStop?: boolean;
+};
+const PREFS: Prefs = {
+  pausePrompts: false,
+  hideFeeds: false,
+  theme: "sage",
+  nudgeBaseline: true,
+  nudgeMicro: true,
+  nudgeHardStop: true,
+};
 export const usePrefs = () => useLocal<Prefs>("cc.prefs", PREFS);
 
 const NO_STORIES: Story[] = [];

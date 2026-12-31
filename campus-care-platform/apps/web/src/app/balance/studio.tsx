@@ -4,6 +4,9 @@ import { useRef, useState, type FormEvent, type PointerEvent } from "react";
 import { Dialog, Notice, PrivacyBadge } from "@/components/ui";
 import { clearLocal, useLocal, useMounted, usePrefs } from "@/lib/client";
 import { Capsules } from "./capsules";
+import { Nudges } from "./nudges";
+import { Signals } from "./signals";
+import { VoiceBox } from "./voice-box";
 
 type Kind = "academics" | "social" | "recovery";
 type Energy = "low" | "steady" | "high";
@@ -106,7 +109,7 @@ export function BalanceStudio() {
             <p className="mt-1 text-slate-700">Drag the line, or use this slider.</p>
             <input type="range" aria-label="Hard stop time" aria-valuetext={clock(plan.stop)} min={16} max={TO - 0.5} step={0.5} value={plan.stop} onChange={(e) => setPlan((p) => ({ ...p, stop: Number(e.target.value) }))} className="mt-3 h-8 w-full accent-terra-600" />
           </div>
-          {!prefs.pausePrompts && late.length > 0 && (
+          {!prefs.pausePrompts && prefs.nudgeHardStop !== false && late.length > 0 && (
             <div className="rounded-panel bg-terra-100 p-4 text-terra-800">
               <p><strong>{late[0].title}</strong> runs past your stop. It can end there, or wait for another day.</p>
               <div className="mt-3 flex flex-wrap gap-2">
@@ -127,7 +130,10 @@ export function BalanceStudio() {
       </div>
 
       <Recap plan={plan} reflection={reflection} onReflect={(v) => setReflection(v || null)} onReset={() => setPlan((p) => ({ ...p, blocks: p.blocks.map((b) => ({ ...b, effort: undefined })) }))} />
+      <Signals />
+      <Nudges />
       <Capsules />
+      <VoiceBox />
       <Dialog open={!!edit} onClose={() => setEdit(null)} title={edit?.id ? "Change this block" : "Add a block"}>
         {edit && <BlockForm block={edit} others={plan.blocks} onSave={save} onDelete={() => { setPlan((p) => ({ ...p, blocks: p.blocks.filter((b) => b.id !== edit.id) })); setEdit(null); }} />}
       </Dialog>
